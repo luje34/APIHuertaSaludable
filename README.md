@@ -158,3 +158,12 @@ Las pruebas usan H2 en memoria y no requieren XAMPP:
 ```powershell
 .\mvnw.cmd test
 ```
+
+
+
+
+variables de entorno:
+para entrar ve a  run-edit configuration, more options y activar variables de entorno
+copia esto
+
+DB_HOST=127.0.0.1;DB_PORT=3306;DB_NAME=huerta_saludable;DB_USERNAME=root;DB_PASSWORD=;JWT_SECRET=claveLocalDesarrolloHuertaSaludable2026_32Caracteres
