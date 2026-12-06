@@ -73,6 +73,17 @@ Usa `Authorization: Bearer <accessToken>` en las rutas protegidas. La API firma 
 | `POST` | `/api/reportes-problemas` | Usuario autenticado; el reportador se toma de la sesión |
 | `PUT`, `DELETE` | `/api/reportes-problemas/{id}` | `ADMIN` |
 
+### Probar el login en Postman
+
+1. Crea una petición `POST` a `http://localhost:8080/api/auth/login`.
+2. En **Body > raw > JSON**, pega estas credenciales de administrador de la demo local:
+
+   ```json
+   {"email":"admin@huerta.local","password":"AdminLocal2026!"}
+   ```
+
+3. Pulsa **Send**. La respuesta correcta incluye `accessToken`; úsalo como **Bearer Token** para las rutas protegidas. Si la cuenta ya existía, el bootstrap no cambia su contraseña.
+
 El registro ignora cualquier intento de enviar un rol o estado administrativo. La gestión de usuarios (`POST /api/usuarios`) sí permite asignar roles, pero está protegida para `ADMIN`. `PUT /api/usuarios/me` no acepta rol ni estado; las operaciones de cada usuario se limitan a su propio perfil, tareas asignadas y reportes propios. Un colaborador puede modificar en sus tareas solo el estado `EN_DESARROLLO` o `PENDIENTE_VALIDACION`, su comentario y URI de evidencia.
 
 Los enums aceptados son:
