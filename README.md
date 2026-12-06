@@ -4,7 +4,7 @@ API REST para la aplicación Android Huerta Saludable, desarrollada con Java 17,
 
 ## Requisitos
 
-- JDK 17 o superior
+- JDK 21 recomendado para el entorno de desarrollo. El proyecto conserva el objetivo de compilación Java 17 configurado en `pom.xml`.
 - XAMPP con MySQL habilitado (o una instancia compatible)
 - Wrapper Maven incluido (`mvnw.cmd` en Windows)
 
@@ -19,38 +19,21 @@ API REST para la aplicación Android Huerta Saludable, desarrollada con Java 17,
      COLLATE utf8mb4_unicode_ci;
    ```
 
-3. Configura la conexión y los secretos en el entorno de la terminal desde la que ejecutarás la API. Ajusta el host, puerto, usuario y contraseña a la configuración local de MySQL; la API no presupone una contraseña:
+3. En IntelliJ abre **Run > Edit Configurations > Environment variables** y pega esta línea para la demo local académica:
 
-   ```powershell
-   $env:DB_HOST = "127.0.0.1"
-   $env:DB_PORT = "3306"
-   $env:DB_NAME = "huerta_saludable"
-   $env:DB_USERNAME = "<usuario-mysql>"
-   $env:DB_PASSWORD = "<contraseña-mysql>"
+   ```text
+   DB_NAME=huerta_saludable;DB_PORT=3306;DB_HOST=127.0.0.1;DB_USERNAME=test;DB_PASSWORD=123;JWT_SECRET=demo-local-huerta-7F3mQ9xL2vR8kP5cN6wA;BOOTSTRAP_ADMIN_NAME=Administrador de prueba;BOOTSTRAP_ADMIN_EMAIL=admin@huerta.local;BOOTSTRAP_ADMIN_PASSWORD=AdminLocal2026!;DEMO_USERS_ENABLED=true;DEMO_USER_NAME=Colaborador Demo;DEMO_USER_EMAIL=colaborador@huerta.local;DEMO_USER_TALLER_GRUPO=Taller de huerta;DEMO_USER_PASSWORD=ColaboradorLocal2026!
    ```
 
-   `DB_URL` permite reemplazar la URL JDBC completa; si se omite, se compone con `DB_HOST`, `DB_PORT` y `DB_NAME`. `DB_USERNAME` y `DB_PASSWORD` deben configurarse explícitamente (si la instalación local usa una contraseña vacía, define `DB_PASSWORD` como una cadena vacía).
+   Estos valores son solo para la demo local del proyecto; reemplaza usuario/contraseña de MySQL si tu instalación usa otros. No reutilices estas credenciales fuera de este entorno. `DB_URL` es opcional; no la agregues si usas `DB_HOST`, `DB_PORT` y `DB_NAME`.
 
-4. Genera un secreto JWT aleatorio de al menos 32 bytes y configura el primer administrador antes de iniciar la API:
+4. Revisa que IntelliJ y Maven usen **JDK 21**. En PowerShell puedes comprobar Maven con `.\mvnw.cmd -version`; el proyecto mantiene Java 17 como objetivo de compilación en `pom.xml`.
 
-   ```powershell
-   $bytes = New-Object byte[] 32
-   $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
-   $rng.GetBytes($bytes)
-   $env:JWT_SECRET = [Convert]::ToBase64String($bytes)
-   $rng.Dispose()
+   El admin se crea con `BOOTSTRAP_ADMIN_*` y el colaborador con `DEMO_USER_*`. Si esas cuentas ya existen, la API no cambia sus contraseñas.
 
-   $env:JWT_EXPIRATION = "PT1H"
-   $env:BOOTSTRAP_ADMIN_NAME = "<nombre-admin>"
-   $env:BOOTSTRAP_ADMIN_EMAIL = "<correo-admin>"
-   $env:BOOTSTRAP_ADMIN_PASSWORD = "<contraseña-de-10-a-72-caracteres>"
-   ```
+5. Inicia la API con **Run** en IntelliJ, usando la misma configuración donde pegaste las variables. Si la inicias desde PowerShell, tendrás que definir las variables en esa terminal; IntelliJ no las comparte automáticamente.
 
-   `JWT_EXPIRATION` es una duración ISO-8601 positiva (`PT1H`, una hora, por defecto). `BOOTSTRAP_ADMIN_NAME`, `BOOTSTRAP_ADMIN_EMAIL` y `BOOTSTRAP_ADMIN_PASSWORD` deben configurarse juntos. En el primer inicio se crea un administrador con contraseña BCrypt. Si ya existe un administrador, el bootstrap no crea ni modifica cuentas. Sin las variables de bootstrap la API puede iniciar, pero no habrá una cuenta con la que acceder hasta provisionar un administrador.
-
-   En Windows, estas variables solo duran mientras vive la terminal actual. Para otro entorno usa su gestor de secretos o variables de entorno; no guardes contraseñas ni `JWT_SECRET` en el repositorio.
-
-5. Inicia la API desde la raíz del proyecto:
+   Desde PowerShell, el comando para iniciar desde la raíz del proyecto es:
 
    ```powershell
    .\mvnw.cmd spring-boot:run
@@ -59,6 +42,8 @@ API REST para la aplicación Android Huerta Saludable, desarrollada con Java 17,
    El puerto HTTP predeterminado es `8080`; se puede cambiar con `SERVER_PORT`. Para Android Emulator usa `http://10.0.2.2:8080`; desde un dispositivo físico usa la IP LAN del equipo que ejecuta la API y permite el tráfico por el firewall.
 
 Hibernate actualiza el esquema automáticamente (`spring.jpa.hibernate.ddl-auto=update`) para facilitar el desarrollo local. No se incluyen migraciones de producción.
+
+Al iniciar con las tablas de sectores y cultivos vacías, la API crea tres sectores y cuatro cultivos de ejemplo para facilitar la presentación. La carga no modifica bases que ya tengan sectores o cultivos; se puede desactivar configurando `DEMO_DATA_ENABLED=false`.
 
 Al actualizar una base MySQL que ya fue creada con la versión anterior de la API, asegúrate de que las columnas opcionales permitan `NULL`:
 
@@ -158,12 +143,3 @@ Las pruebas usan H2 en memoria y no requieren XAMPP:
 ```powershell
 .\mvnw.cmd test
 ```
-
-
-
-
-variables de entorno:
-para entrar ve a  run-edit configuration, more options y activar variables de entorno
-copia esto
-
-DB_HOST=127.0.0.1;DB_PORT=3306;DB_NAME=huerta_saludable;DB_USERNAME=root;DB_PASSWORD=;JWT_SECRET=claveLocalDesarrolloHuertaSaludable2026_32Caracteres
